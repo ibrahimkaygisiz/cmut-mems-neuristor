@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "CMUT MEMS Neuristor Compact Model and Simulation Suite"
+message: "If you use this compact model or simulation suite, please cite both this repository and the original METU ULTRAMEMS publication."
+type: software
+authors:
+  - given-names: "Ibrahim Hakki"
+    family-names: "Kaygisiz"
+repository-code: "https://github.com/ibrahimkaygisiz/cmut-mems-neuristor"
+license: MIT
+keywords:
+  - MEMS neuristor
+  - CMUT
+  - neuromorphic hardware
+  - Fowler Nordheim tunneling
+  - Verilog-A
+  - OSDI
+  - LTspice
+  - Monte Carlo yield
+references:
+  - type: article
+    authors:
+      - given-names: "Berre"
+        family-names: "Vize"
+      - given-names: "Baris"
+        family-names: "Bayram"
+    title: "A memristor-free MEMS neuristor utilizing CMUT voltage hysteresis and Fowler-Nordheim tunneling"
+    journal: "Journal of Micromechanics and Microengineering"
+    volume: 35
+    issue: 12
+    year: 2025
+    month: 12
+    doi: "10.1088/1361-6439/ae248b"

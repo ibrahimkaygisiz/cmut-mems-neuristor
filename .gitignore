@@ -1,0 +1,23 @@
+# Compiled binaries and simulator build artifacts
+*.exe
+*.dll
+*.osdi
+*.raw
+*.net
+*.log
+*.fft
+*.op.raw
+*.chk
+
+# Office temp and Word source artifacts if excluded
+*.tmp
+~$*
+
+# IDE and OS metadata
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store
+__pycache__/
+*.asv
+*.m~
