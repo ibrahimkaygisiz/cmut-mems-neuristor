@@ -1,0 +1,75 @@
+// ============================================================================
+// Verilog-A Continuous Compact Model: METU ULTRAMEMS CMUT Memristor-Free Neuristor
+// Reference: B. Vize and B. Bayram, J. Micromech. Microeng., vol. 35, 125002 (2025)
+// Verified with: OpenVAF v24.0.2 & Ngspice-46 (Qucs-S OSDI), Cadence Spectre
+//
+// Physical Mechanisms Modeled Continuously (C-infinity Smooth Jacobian):
+//   1. Mechanical Drum Mass-Spring-Damper & Pull-In/Snapback Hysteresis (33V / 29V)
+//   2. Elastic Spring Restoring Force (Automatic Snapback Reset below 29V)
+//   3. Dielectric Charge Trapping (C_trap & R_retention) & Dynamic Threshold Shift
+//   4. Exponential Fowler-Nordheim Quantum Electron Tunneling across Dimples
+// ============================================================================
+`include "disciplines.vams"
+`include "constants.vams"
+
+module cmut_mems_neuristor(top_elec, bot_elec, mech_deflection_out);
+    inout top_elec, bot_elec, mech_deflection_out;
+    electrical top_elec, bot_elec, mech_deflection_out;
+    electrical n_trap; // Internal dielectric charge trapping node (V_trap referenced to bot_elec)
+
+    // Physical & Geometrical Parameters (Calibrated to METU ULTRAMEMS Prototype)
+    parameter real radius       = 22.0e-6;   // CMUT membrane radius (m)
+    parameter real thickness    = 0.85e-6;   // Polysilicon membrane thickness (m)
+    parameter real gap0         = 180.0e-9;  // Initial vacuum cavity height (m)
+    parameter real t_ox         = 70.0e-9;   // SiO2 insulation layer thickness (m)
+    parameter real eps_ox       = 3.9;       // Relative permittivity of SiO2
+    parameter real dimple_ratio = 0.542;     // Fractional gap where polysilicon dimples land
+    parameter real v_collapse0  = 33.0;      // Nominal capacitive collapse voltage (V)
+    parameter real v_snapback0  = 29.0;      // Nominal elastic snapback release voltage (V)
+    parameter real v_ecov       = 40.0;      // Fowler-Nordheim Electrical Contact Onset Voltage (V)
+    parameter real a_fn         = 7.45e-7;   // F-N tunneling pre-exponential constant (A/V^2)
+    parameter real b_fn         = 115.0;     // F-N tunneling slope constant (V)
+    parameter real c_trap       = 250.0e-12; // Dielectric charge trapping capacitance (F)
+    parameter real r_retention  = 25.0e6;    // Dielectric charge retention resistance (Ohm)
+    parameter real c_mech_mass  = 1.5e-9;    // Equivalent mechanical inertia capacitance (F)
+    parameter real r_spring     = 10.0e3;    // Equivalent elastic spring restoring resistance (Ohm)
+
+    real d_eff, a_eff, x_stop, v_mid, v_half_win;
+    real v_applied, v_trap, v_eff, v_abs_safe;
+    real x_state, x_clamped, target_x, gate_mech, gate_ecov;
+    real c_inst, i_tunnel, i_trap_inj;
+
+    analog begin
+        d_eff      = gap0 + (t_ox / eps_ox);
+        a_eff      = 3.14159265 * radius * radius * 0.55;
+        x_stop     = dimple_ratio * d_eff;
+        v_mid      = 0.5 * (v_collapse0 + v_snapback0);
+        v_half_win = 0.5 * (v_collapse0 - v_snapback0);
+
+        v_applied  = V(top_elec, bot_elec);
+        v_trap     = 5.0 * tanh(V(n_trap, bot_elec) / 5.0);
+        v_eff      = v_applied + v_trap;
+        v_abs_safe = sqrt(v_applied * v_applied + 0.01);
+        x_state    = V(mech_deflection_out, bot_elec);
+
+        // 1. Coupled Electrostatic Pull-In vs. Elastic Spring Restoring Force (33V Collapse / 29V Snapback)
+        target_x = 0.5 + 0.5 * tanh(1.8 * (sqrt(v_eff * v_eff + 0.01) - v_mid + v_half_win * tanh(3.5 * (x_state - 0.55))));
+        I(mech_deflection_out, bot_elec) <+ ddt(c_mech_mass * V(mech_deflection_out, bot_elec)) + (V(mech_deflection_out, bot_elec) - target_x) / r_spring;
+
+        // 2. Smooth Nonlinear CMUT Vacuum-Gap Capacitance C(x)
+        x_clamped = 0.45 + 0.45 * tanh(2.0 * (x_state - 0.45));
+        c_inst = (`P_EPS0 * a_eff) / (d_eff - (x_clamped * x_stop));
+
+        // 3. Exponential Fowler-Nordheim Quantum Electron Tunneling (Physical State Gating)
+        gate_mech = 0.5 + 0.5 * tanh(6.0 * (x_state - 0.72));
+        gate_ecov = 0.5 + 0.5 * tanh(0.4 * (v_abs_safe - v_ecov));
+        i_tunnel  = gate_mech * gate_ecov * a_fn * v_applied * v_abs_safe * limexp(-b_fn / (v_abs_safe + 10.0));
+
+        // 4. Dynamic Dielectric Charge Trapping & Retention Loop (n_trap -> V_trap shifts Collapse Threshold)
+        i_trap_inj = 0.008 * gate_mech * gate_ecov * a_fn * v_abs_safe * v_abs_safe * limexp(-b_fn / (v_abs_safe + 10.0));
+        I(n_trap, bot_elec) <+ ddt(c_trap * V(n_trap, bot_elec)) + (V(n_trap, bot_elec) / r_retention) - i_trap_inj;
+
+        // 5. Total Terminal Current (Displacement + Fowler-Nordheim Quantum Tunneling)
+        I(top_elec, bot_elec) <+ ddt(c_inst * v_applied) + i_tunnel;
+    end
+endmodule

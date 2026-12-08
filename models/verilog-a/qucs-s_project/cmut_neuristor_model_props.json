@@ -1,0 +1,26 @@
+{
+  "description" : "METU ULTRAMEMS CMUT Memristor-Free Neuristor (Verilog-A OSDI)",
+  "property" : [
+    { "name" : "radius", "value" : "22.0e-6", "display" : "true", "desc" : "Membrane radius (m)"},
+    { "name" : "thickness", "value" : "0.85e-6", "display" : "true", "desc" : "Membrane thickness (m)"},
+    { "name" : "gap0", "value" : "180.0e-9", "display" : "true", "desc" : "Vacuum cavity gap (m)"},
+    { "name" : "t_ox", "value" : "70.0e-9", "display" : "false", "desc" : "SiO2 thickness (m)"},
+    { "name" : "eps_ox", "value" : "3.9", "display" : "false", "desc" : "SiO2 permittivity"},
+    { "name" : "dimple_ratio", "value" : "0.542", "display" : "false", "desc" : "Dimple stop ratio"},
+    { "name" : "v_collapse0", "value" : "33.0", "display" : "true", "desc" : "Collapse threshold (V)"},
+    { "name" : "v_snapback0", "value" : "29.0", "display" : "true", "desc" : "Elastic snapback release (V)"},
+    { "name" : "v_ecov", "value" : "40.0", "display" : "false", "desc" : "F-N contact onset (V)"},
+    { "name" : "a_fn", "value" : "7.45e-7", "display" : "false", "desc" : "F-N pre-exponential (A/V^2)"},
+    { "name" : "b_fn", "value" : "115.0", "display" : "false", "desc" : "F-N barrier slope (V)"},
+    { "name" : "c_trap", "value" : "250.0e-12", "display" : "false", "desc" : "Charge trap capacitance (F)"},
+    { "name" : "r_retention", "value" : "25.0e6", "display" : "false", "desc" : "Charge retention resistance (Ohm)"},
+    { "name" : "c_mech_mass", "value" : "1.5e-9", "display" : "false", "desc" : "Mechanical inertia capacitance (F)"},
+    { "name" : "r_spring", "value" : "10.0e3", "display" : "false", "desc" : "Elastic spring resistance (Ohm)"}
+  ],
+  "tx" : 4,
+  "ty" : 4,
+  "Model" : "cmut_mems_neuristor",
+  "NetName" : "N",
+  "SymName" : "cmut_neuristor_model",
+  "BitmapFile" : "cmut_neuristor_model"
+}

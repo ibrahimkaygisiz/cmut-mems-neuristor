@@ -1,0 +1,38 @@
+<Qucs Schematic 1.0.0>
+<Properties>
+  <View=0,0,800,800,1,0,0>
+  <Grid=10,10,1>
+  <DataSet=cmut_neuristor_model.dat>
+  <DataDisplay=cmut_neuristor_model.va>
+  <OpenDisplay=1>
+  <Script=cmut_neuristor_model.m>
+  <RunScript=0>
+  <showFrame=0>
+  <FrameText0=METU ULTRAMEMS CMUT Neuristor>
+  <FrameText1=Drawn By: Ibrahim Hakki Kaygisiz>
+  <FrameText2=Date: 2026>
+  <FrameText3=Revision: 2.0 (With Elastic Reset & Charge Trapping)>
+</Properties>
+<Symbol>
+  <Line -30 -30 60 0 #000080 2 1>
+  <Line 30 -30 0 60 #000080 2 1>
+  <Line 30 30 -60 0 #000080 2 1>
+  <Line -30 30 0 -60 #000080 2 1>
+  <Line -40 0 10 0 #000080 2 1>
+  <Line 30 0 10 0 #000080 2 1>
+  <Line 0 30 0 10 #000080 2 1>
+  <Line -10 -15 0 30 #008040 2 1>
+  <Line 10 -15 0 30 #008040 2 1>
+  <.PortSym -40 0 1 0>
+  <.PortSym 40 0 2 180>
+  <.PortSym 0 40 3 270>
+  <.ID -35 -48 CMUT_NEURISTOR>
+</Symbol>
+<Components>
+</Components>
+<Wires>
+</Wires>
+<Diagrams>
+</Diagrams>
+<Paintings>
+</Paintings>

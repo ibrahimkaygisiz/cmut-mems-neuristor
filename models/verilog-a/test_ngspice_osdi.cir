@@ -1,0 +1,14 @@
+* METU ULTRAMEMS CMUT Neuristor Verilog-A OSDI Verification in Ngspice
+.model cmut_model cmut_mems_neuristor (v_collapse0=33.0 v_snapback0=29.0 v_ecov=40.0)
+V_Drive v_in 0 PWL(0 24 0.6m 24 0.8m 78 1.3m 78 1.5m 24 2.1m 24 2.25m 31.2 2.75m 31.2 2.9m 24 3.5m 24 3.65m 30.2 4.15m 30.2 4.3m 20 6.0m 20)
+N1 v_in v_out x_mech cmut_model
+R_Readout v_out 0 100
+R_Mech_Monitor x_mech 0 100Meg
+
+.control
+pre_osdi cmut_neuristor_model.osdi
+tran 10u 6m
+wrdata ngspice_osdi_verified_output.txt v(v_in) v(v_out) v(x_mech)
+quit
+.endc
+.end
